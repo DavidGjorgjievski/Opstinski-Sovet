@@ -364,7 +364,7 @@ function CommissionTopics() {
                     <div className="topic-body">
                         {commissionTopics.map((ct) => (
                             <div key={ct.id} className='topic-div-rel'>
-                                <div className={`topic-item ${ct.status === 'FINISHED' ? 'finished-topic' : ''} topic-item-size`}>
+                                <div className={`topic-item ${['FINISHED', 'NO_REPRESENTATIVE', 'NO_PROPOSED_MEMBER', 'REVIEWED_AT_SESSION'].includes(ct.status) ? 'finished-topic' : ''} topic-item-size`}>
                                     <div className="topic-header-div">
                                         <h3 className="text-center">
                                             {ct.pdfFileId ? (

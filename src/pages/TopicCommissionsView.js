@@ -356,7 +356,7 @@ const TopicCommissionsView = () => {
                                 {commissions.map(commission => (
                                     <div
                                         key={commission.commissionId}
-                                        className={`topic-commission-group ${commission.status === 'FINISHED' ? 'finished-topic' : ''}`}
+                                        className={`topic-commission-group ${['FINISHED', 'NO_REPRESENTATIVE', 'NO_PROPOSED_MEMBER', 'REVIEWED_AT_SESSION'].includes(commission.status) ? 'finished-topic' : ''}`}
                                     >
                                         <div className="topic-header-div topic-commission-group-header">
                                             <h4 className="topic-commission-group-name">
