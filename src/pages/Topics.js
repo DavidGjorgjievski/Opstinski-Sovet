@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState, useMemo,useRef } from 'react';
+import React, { useCallback, useEffect, useState, useMemo, useRef, useDeferredValue } from 'react';
 import { Helmet, HelmetProvider } from 'react-helmet-async';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import '../styles/Topics.css';
@@ -9,7 +9,7 @@ import ActiveTopicWarningModal from '../components/ActiveTopicWarningModal';
 import LiveUsersModal from '../components/LiveUsersModal';
 import SpeakingPanel from '../components/SpeakingPanel';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'; 
-import { faDesktop, faPenToSquare, faTrash, faArrowUp, faArrowDown, faPlus,faChevronLeft, faCirclePlay, faCircleStop, faRotateLeft, faUsers, faSquarePollVertical, faEllipsisV, faToggleOn, faToggleOff, faBookmark, faFilePen, faLandmarkFlag } from '@fortawesome/free-solid-svg-icons';
+import { faDesktop, faPenToSquare, faTrash, faArrowUp, faArrowDown, faPlus,faChevronLeft, faCirclePlay, faCircleStop, faRotateLeft, faUsers, faSquarePollVertical, faEllipsisV, faToggleOn, faToggleOff, faBookmark, faFilePen, faLandmarkFlag, faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons';
 import Footer from '../components/Footer';
 import useVoteWebSocket from "../hooks/useVoteWebSocket";
 import usePresenterWebSocket from "../hooks/usePresenterWebSocket";
@@ -19,6 +19,7 @@ import { useTranslation } from "react-i18next";
 import api from '../api/axios';
 import { openPdfTab, sanitizeFilenameForUrl } from '../utils/pdfTab';
 import { storeTermImages, isTermPopulated } from '../cache/imageCache';
+import { matchTitle, highlightParts } from '../utils/fuzzySearch';
 
 function Topics() { 
     const [topics, setTopics] = useState([]);
@@ -56,6 +57,10 @@ function Topics() {
     const [isVoteAction, setIsVoteAction] = useState(false);
     const isVoteActionRef = useRef(isVoteAction);
     const votingInProgressRef = useRef(new Set());
+    // SEARCH
+    const [searchQuery, setSearchQuery] = useState('');
+    const deferredQuery = useDeferredValue(searchQuery);
+    const searchInputRef = useRef(null);
     // WEB SOCKETS
     const { messages: voteMessages, sendVote } = useVoteWebSocket(id);
     const { messages: presenterMessages, sendPresenterUpdate } = usePresenterWebSocket(id);
@@ -660,6 +665,58 @@ useEffect(() => {
         ) || userInfo.role === 'ROLE_ADMIN'
     );
 
+    // ---------- SEARCH ----------
+    const showSearch = topics.length > 0 && !isOn;
+    const isSearching = showSearch && deferredQuery.trim().length > 0;
+
+    const clearSearch = () => setSearchQuery('');
+
+    // Topics to show (agenda order kept) + which title words matched, for highlighting
+    const { visibleTopics, searchMatches } = useMemo(() => {
+        const base = (isOn ? topics.filter(topic => topic.id === presentedTopicId) : [...topics])
+            .sort((a, b) => a.order_id - b.order_id);
+        const matches = new Map();
+        if (!isSearching) return { visibleTopics: base, searchMatches: matches };
+        const filtered = base.filter(topic => {
+            const m = matchTitle(deferredQuery, topic.title);
+            if (m) matches.set(topic.id, m.words);
+            return !!m;
+        });
+        return { visibleTopics: filtered, searchMatches: matches };
+    }, [topics, isOn, presentedTopicId, isSearching, deferredQuery]);
+
+    const renderTitle = (topic) => {
+        const words = searchMatches.get(topic.id);
+        if (!words) return topic.title;
+        // One wrapper span: the PDF title is an inline-flex container with a gap,
+        // so loose pieces would each become a flex item and break the layout
+        return (
+            <span className="topic-search-title">
+                {highlightParts(topic.title, words).map((part, i) =>
+                    part.match
+                        ? <mark key={i} className="topic-search-mark">{part.text}</mark>
+                        : <React.Fragment key={i}>{part.text}</React.Fragment>
+                )}
+            </span>
+        );
+    };
+
+    // "/" or Ctrl/Cmd+K focuses the search box
+    useEffect(() => {
+        if (!showSearch) return;
+        const onKey = (e) => {
+            const tag = e.target?.tagName;
+            const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable;
+            if ((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+                e.preventDefault();
+                searchInputRef.current?.focus();
+                searchInputRef.current?.select();
+            }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [showSearch]);
+
     function calculateProgress(topics) {
         if (topics.length === 0) return 0; // Avoid division by zero
 
@@ -740,13 +797,62 @@ useEffect(() => {
                 </div>
                 
 
+                {showSearch && (
+                    <div className="topic-search-wrapper">
+                        <div className={`topic-search ${searchQuery ? 'has-value' : ''}`} role="search">
+                            <FontAwesomeIcon icon={faMagnifyingGlass} className="topic-search-icon" aria-hidden="true" />
+                            <input
+                                ref={searchInputRef}
+                                type="search"
+                                className="topic-search-input"
+                                placeholder={t("topicsPage.searchPlaceholder")}
+                                aria-label={t("topicsPage.searchPlaceholder")}
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Escape') {
+                                        clearSearch();
+                                        e.currentTarget.blur();
+                                    } else if (e.key === 'Enter') {
+                                        // Phones: "Search" key closes the keyboard so results are visible
+                                        e.preventDefault();
+                                        e.currentTarget.blur();
+                                    }
+                                }}
+                                autoComplete="off"
+                                autoCorrect="off"
+                                spellCheck="false"
+                                enterKeyHint="search"
+                            />
+                            {searchQuery && (
+                                <button
+                                    type="button"
+                                    className="topic-search-clear"
+                                    onClick={() => { clearSearch(); searchInputRef.current?.focus(); }}
+                                    aria-label={t("topicsPage.searchClear")}
+                                >
+                                    <FontAwesomeIcon icon={faXmark} />
+                                </button>
+                            )}
+                        </div>
+                        <div className="topic-search-count" aria-live="polite">
+                            {isSearching && visibleTopics.length > 0 &&
+                                t("topicsPage.searchResults", { count: visibleTopics.length, total: topics.length })}
+                        </div>
+                    </div>
+                )}
+
                 <div className="topic-body">
-                    {(isOn
-                        ? topics.filter(topic => topic.id === presentedTopicId) // show only presented topic when toggle is on
-                        : topics
-                    )
-                    .sort((a, b) => a.order_id - b.order_id)
-                    .map(topic => (
+                    {isSearching && visibleTopics.length === 0 && (
+                        <div className="topic-search-empty" role="status">
+                            <FontAwesomeIcon icon={faMagnifyingGlass} className="topic-search-empty-icon" />
+                            <p>{t("topicsPage.searchNoResults", { query: searchQuery.trim() })}</p>
+                            <button type="button" className="topic-search-empty-clear" onClick={clearSearch}>
+                                {t("topicsPage.searchClear")}
+                            </button>
+                        </div>
+                    )}
+                    {visibleTopics.map(topic => (
                         <div key={topic.id} className='topic-div-rel'>
                            {topic.id === presentedTopicId && !amendmentIsPresented && userInfo?.role !== "ROLE_GUEST" && !isOn && (
                                 <FontAwesomeIcon 
@@ -785,7 +891,7 @@ useEffect(() => {
                                                     }
                                                 `}
                                             >
-                                                {topic.title}
+                                                {renderTitle(topic)}
                                             </span>
                                         ) : (
                                             <span
@@ -807,7 +913,7 @@ useEffect(() => {
                                                     }
                                                 `}
                                             >
-                                                {topic.title}
+                                                {renderTitle(topic)}
                                             </span>
                                         )}
                                     </h3>

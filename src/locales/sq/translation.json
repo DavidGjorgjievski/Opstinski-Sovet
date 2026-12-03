@@ -513,7 +513,11 @@
     "autoRefreshOn": "Automatike",
     "webSocketMode": "Mekanike",
     "presentBadge": "Temë e prezantuar",
-    "currency": "den"
+    "currency": "den",
+    "searchPlaceholder": "Kërko pikat…",
+    "searchResults": "{{count}} nga {{total}} pika",
+    "searchNoResults": "Asnjë pikë për \"{{query}}\"",
+    "searchClear": "Pastro kërkimin"
   },
   "tooltip": {
     "easyMode": "Modalitet i lehtë"

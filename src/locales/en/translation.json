@@ -513,7 +513,11 @@
     "autoRefreshOn": "Automatic",
     "webSocketMode": "Manual",
     "presentBadge": "Presented Topic",
-    "currency": "MKD"
+    "currency": "MKD",
+    "searchPlaceholder": "Search topics…",
+    "searchResults": "{{count}} of {{total}} topics",
+    "searchNoResults": "No topics match \"{{query}}\"",
+    "searchClear": "Clear search"
   },
   "restartTopicModal": {
     "title": "Confirm Restart Voting",

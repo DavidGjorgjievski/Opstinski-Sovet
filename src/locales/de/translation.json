@@ -513,7 +513,11 @@
     "autoRefreshOn": "Automatisch",
     "webSocketMode": "Manuell",
     "presentBadge": "Präsentiertes Thema",
-    "currency": "MKD"
+    "currency": "MKD",
+    "searchPlaceholder": "Themen durchsuchen…",
+    "searchResults": "{{count}} von {{total}} Themen",
+    "searchNoResults": "Keine Themen für „{{query}}“",
+    "searchClear": "Suche löschen"
   },
   "tooltip": {
     "easyMode": "Einfacher Modus"

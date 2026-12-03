@@ -513,7 +513,11 @@
     "autoRefreshOn": "Автоматско",
     "webSocketMode": "Механичко",
     "presentBadge": "Презентирачка точка",
-    "currency": "ден"
+    "currency": "ден",
+    "searchPlaceholder": "Пребарај точки…",
+    "searchResults": "{{count}} од {{total}} точки",
+    "searchNoResults": "Нема точки за „{{query}}“",
+    "searchClear": "Исчисти пребарување"
   },
   "tooltip": {
     "easyMode": "Лесен режим"

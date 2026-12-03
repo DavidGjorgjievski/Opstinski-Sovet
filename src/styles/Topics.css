@@ -1676,3 +1676,272 @@ html {
         flex-shrink: 0;
     }
 }
+
+/* ---------- Topic search ----------
+   Works on Chrome, Edge, Firefox, Safari (macOS + iOS) and Android browsers.
+   Widths follow .topic-item-size so the bar always lines up with the cards. */
+.topic-search-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 20px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.topic-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 900px;
+    max-width: 100%;
+    height: 52px;
+    padding: 0 8px 0 18px;
+    background: #fff;
+    border: 2px solid #ddd;
+    border-radius: 999px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.06);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.topic-search:focus-within {
+    border-color: #000;
+    box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.topic-search-icon {
+    flex-shrink: 0;
+    /* margin instead of flex "gap": older Safari (iOS < 14.5) ignores gap in flexbox */
+    margin-right: 12px;
+    color: #9aa0a6;
+    font-size: 18px;
+    transition: color 0.2s;
+}
+
+.topic-search:focus-within .topic-search-icon {
+    color: #000;
+}
+
+.topic-search-input {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 17px;
+    line-height: normal;
+    color: #222;
+    /* Cancel the global input rule in Login.css (margin-bottom !important) */
+    margin: 0 !important;
+    padding: 0 8px 0 0;
+    border-radius: 0;
+    text-overflow: ellipsis;
+}
+
+.topic-search-input::placeholder {
+    color: #9aa0a6;
+    opacity: 1; /* Firefox makes placeholders faded by default */
+}
+
+/* Hide every browser's own search decorations; we draw our own clear button */
+.topic-search-input::-webkit-search-decoration,
+.topic-search-input::-webkit-search-cancel-button,
+.topic-search-input::-webkit-search-results-button,
+.topic-search-input::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+}
+
+.topic-search-input::-ms-clear,
+.topic-search-input::-ms-reveal {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+.topic-search-clear {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    margin: 0 !important;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: #f1f3f4;
+    color: #5f6368;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.15s;
+    animation: topic-search-pop 0.15s ease-out;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+.topic-search-clear:active {
+    background: #dadce0;
+}
+
+.topic-search-clear:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+}
+
+.topic-search-count {
+    min-height: 22px;
+    margin-top: 8px;
+    font-size: 14px;
+    color: #5f6368;
+    text-align: center;
+}
+
+.topic-search-title {
+    display: inline;
+    min-width: 0;
+}
+
+/* Highlight only: no padding/margin, so the title text never moves.
+   The box-shadow paints a little extra yellow without taking up space. */
+.topic-search-mark {
+    padding: 0;
+    margin: 0;
+    border-radius: 3px;
+    background: #fff3a3;
+    box-shadow: 0 0 0 2px #fff3a3;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone; /* keeps the highlight neat when a word wraps */
+}
+
+.topic-search-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 900px;
+    padding: 48px 16px;
+    color: #5f6368;
+    text-align: center;
+    animation: topic-search-fade 0.2s ease-out;
+}
+
+.topic-search-empty > * + * {
+    margin-top: 10px;
+}
+
+.topic-search-empty p {
+    margin-bottom: 0;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.topic-search-empty-icon {
+    font-size: 40px;
+    color: #c4c7c5;
+}
+
+.topic-search-empty-clear {
+    min-height: 40px;
+    padding: 8px 18px;
+    border: 2px solid #ddd;
+    border-radius: 999px;
+    background: #fff;
+    color: #222;
+    font-family: inherit;
+    font-size: 15px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    touch-action: manipulation;
+}
+
+/* Hover effects only on devices with a real mouse (no "sticky" hover on phones) */
+@media (hover: hover) and (pointer: fine) {
+    .topic-search-clear:hover {
+        background: #e2e5e8;
+        transform: scale(1.05);
+    }
+
+    .topic-search-empty-clear:hover {
+        border-color: #000;
+    }
+}
+
+@keyframes topic-search-pop {
+    from { transform: scale(0.6); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes topic-search-fade {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Same widths as .topic-item-size */
+@media (max-width: 910px) {
+    .topic-search { width: 830px; }
+}
+
+@media (max-width: 850px) {
+    .topic-search { width: 760px; }
+}
+
+@media (max-width: 765px) {
+    .topic-search-wrapper { margin-top: 16px; }
+    .topic-search { width: 375px; height: 48px; padding-left: 16px; }
+    .topic-search-input { font-size: 16px; } /* 16px+ stops iOS Safari zooming in on focus */
+    .topic-search-icon { font-size: 17px; margin-right: 10px; }
+    .topic-search-empty { padding: 36px 12px; }
+    .topic-search-empty p { font-size: 16px; }
+}
+
+@media (max-width: 380px) {
+    .topic-search-wrapper { padding: 0; }
+    .topic-search { width: 95vw; height: 46px; padding-left: 14px; }
+    .topic-search-icon { font-size: 16px; margin-right: 8px; }
+    .topic-search-clear { width: 32px; height: 32px; }
+}
+
+/* Bigger tap target on touch screens */
+@media (pointer: coarse) {
+    .topic-search-clear { width: 38px; height: 38px; }
+}
+
+@media (pointer: coarse) and (max-width: 380px) {
+    .topic-search-clear { width: 34px; height: 34px; }
+}
+
+/* Users who turned off animations in their OS settings */
+@media (prefers-reduced-motion: reduce) {
+    .topic-search,
+    .topic-search-icon,
+    .topic-search-clear,
+    .topic-search-empty,
+    .topic-search-empty-clear {
+        animation: none;
+        transition: none;
+    }
+}
+
+/* Windows high-contrast mode */
+@media (forced-colors: active) {
+    .topic-search { border-color: CanvasText; }
+    .topic-search-mark { background: Mark; color: MarkText; box-shadow: none; }
+}
