@@ -258,7 +258,7 @@ function Login() {
                     type="button"
                     className="login-guest"
                     disabled={loading}
-                    onClick={() => submitCredentials('gostin.gostin', 'gostin')}
+                    onClick={() => submitCredentials('gostin.gostin', 'Gostin!Sovet2026#')}
                 >
                     <FontAwesomeIcon icon={faUserGroup} />
                     {t('login.guestButton')}
