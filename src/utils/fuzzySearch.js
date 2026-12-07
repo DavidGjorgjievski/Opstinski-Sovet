@@ -117,6 +117,51 @@ export function matchTitle(query, title) {
 }
 
 /**
+ * Fast version of matchTitle for searching many titles at once (Sessions page).
+ *
+ * Tokenize every title once with tokenize(title) and keep the result, then for
+ * each query build one matcher and call it per title:
+ *
+ *   const match = createMatcher(query);
+ *   const m = match(titleTokens);   // same result as matchTitle(query, title)
+ *
+ * The matcher remembers the score of every title word it has already seen, so
+ * common words ("одлука", "за", "општина") are compared only once per query.
+ */
+export function createMatcher(query) {
+    const qTokens = tokenize(query);
+    const caches = qTokens.map(() => new Map());
+    return function match(tTokens) {
+        if (qTokens.length === 0) return { score: 0, words: new Set() };
+        const words = new Set();
+        let score = 0;
+        for (let qi = 0; qi < qTokens.length; qi++) {
+            const q = qTokens[qi];
+            const cache = caches[qi];
+            let best = 0;
+            let bestIdx = -1;
+            for (let i = 0; i < tTokens.length; i++) {
+                const w = tTokens[i];
+                let s = cache.get(w);
+                if (s === undefined) {
+                    s = wordScore(q, w);
+                    cache.set(w, s);
+                }
+                if (s > best) {
+                    best = s;
+                    bestIdx = i;
+                    if (s === 100) break; // exact word: nothing scores higher
+                }
+            }
+            if (best === 0) return null;
+            words.add(bestIdx);
+            score += best;
+        }
+        return { score: score / qTokens.length, words };
+    };
+}
+
+/**
  * Split the original title into parts for rendering, marking matched words.
  * Word indexes line up with tokenize() because normalization never splits or
  * joins words.

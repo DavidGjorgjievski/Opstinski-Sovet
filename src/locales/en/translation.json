@@ -333,7 +333,12 @@
     "noSessions": "No available sessions",
     "loading": "Loading sessions...",
     "exportLoading": "Generating PDF...",
-    "present": "Present"
+    "present": "Present",
+    "searchPlaceholder": "Search a topic in all sessions…",
+    "searchResults": "Topics: {{count}} · Sessions: {{sessions}}",
+    "searchNoResults": "No topics match \"{{query}}\"",
+    "searchClear": "Clear search",
+    "searchShowMore": "Show more ({{count}})"
   },
   "months": [
     "January",

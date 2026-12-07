@@ -333,7 +333,12 @@
     "noSessions": "Keine verfügbaren Sitzungen",
     "loading": "Sitzungen werden geladen...",
     "exportLoading": "PDF wird generiert...",
-    "present": "Präsentieren"
+    "present": "Präsentieren",
+    "searchPlaceholder": "Thema in allen Sitzungen suchen…",
+    "searchResults": "Themen: {{count}} · Sitzungen: {{sessions}}",
+    "searchNoResults": "Keine Themen für „{{query}}“",
+    "searchClear": "Suche löschen",
+    "searchShowMore": "Mehr anzeigen ({{count}})"
   },
   "months": [
     "Januar",

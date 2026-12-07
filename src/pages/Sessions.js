@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useMemo, useDeferredValue, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Helmet, HelmetProvider } from 'react-helmet-async';
 import '../styles/Sessions.css'; 
@@ -6,10 +6,49 @@ import Header from '../components/Header';
 import SessionConfirmModal from '../components/SessionConfirmModal';
 import NoTopicsExportModal from '../components/NoTopicsExportModal';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFilePdf, faChevronLeft, faPenToSquare, faTrash, faPlus, faChevronDown, faChevronUp, faMagnifyingGlass, faChartBar, faLandmarkFlag } from '@fortawesome/free-solid-svg-icons';
+import { faFilePdf, faChevronLeft, faPenToSquare, faTrash, faPlus, faChevronDown, faChevronUp, faMagnifyingGlass, faChartBar, faLandmarkFlag, faXmark, faArrowRight } from '@fortawesome/free-solid-svg-icons';
 import Footer from '../components/Footer';
 import { useTranslation } from "react-i18next";
 import api from '../api/axios';
+import { tokenize, createMatcher, highlightParts } from '../utils/fuzzySearch';
+
+// How many matching topics to render before "show more"
+const SEARCH_PAGE_SIZE = 50;
+
+function readJson(key) {
+    try {
+        return JSON.parse(localStorage.getItem(key));
+    } catch {
+        return null;
+    }
+}
+
+function writeJson(key, value) {
+    try {
+        localStorage.setItem(key, JSON.stringify(value));
+    } catch { /* storage full or unavailable: search still works without the cache */ }
+}
+
+function formatDateByLanguage(dateString, t) {
+    const date = new Date(dateString);
+    if (isNaN(date)) return '';
+    const months = t('months', { returnObjects: true });
+    return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+}
+
+function termYears(term) {
+    if (!term?.termPeriod) return '';
+    const [from, to] = term.termPeriod.split(' - ');
+    return `${new Date(from).getFullYear()} - ${new Date(to).getFullYear()}`;
+}
+
+function HighlightedTitle({ title, words }) {
+    return highlightParts(title, words).map((part, i) =>
+        part.match
+            ? <mark key={i} className="session-search-mark">{part.text}</mark>
+            : <React.Fragment key={i}>{part.text}</React.Fragment>
+    );
+}
 
 
 function Sessions() {
@@ -122,6 +161,119 @@ function Sessions() {
 
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    // ---------- TOPIC SEARCH (which session is a topic in?) ----------
+    const titlesCacheKey = `topicTitles_${municipalityId}`;
+    const [topicTitles, setTopicTitles] = useState(null); // null = not loaded yet
+    const [titlesLoading, setTitlesLoading] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
+    const deferredQuery = useDeferredValue(searchQuery);
+    const [shownCount, setShownCount] = useState(SEARCH_PAGE_SIZE);
+    const searchInputRef = useRef(null);
+    const titlesRequested = useRef(false);
+
+    // Loaded on first use only: show the cached titles at once, refresh them in the background
+    const loadTopicTitles = useCallback(async () => {
+        if (titlesRequested.current || !municipalityId) return;
+        titlesRequested.current = true;
+
+        const cached = readJson(titlesCacheKey);
+        if (Array.isArray(cached)) setTopicTitles(cached);
+        else setTitlesLoading(true);
+
+        try {
+            const { data } = await api.get(`/api/municipalities/${municipalityId}/topics/titles`);
+            setTopicTitles(data);
+            writeJson(titlesCacheKey, data);
+        } catch (error) {
+            console.error('Error fetching topic titles:', error);
+            titlesRequested.current = false; // allow a retry on next focus
+        } finally {
+            setTitlesLoading(false);
+        }
+    }, [municipalityId, titlesCacheKey]);
+
+    // Reset when switching municipality
+    useEffect(() => {
+        titlesRequested.current = false;
+        setTopicTitles(null);
+        setSearchQuery('');
+    }, [municipalityId]);
+
+    const isSearching = deferredQuery.trim().length > 0;
+    const clearSearch = () => setSearchQuery('');
+
+    useEffect(() => { setShownCount(SEARCH_PAGE_SIZE); }, [deferredQuery]);
+
+    // Normalize + split every title into words once, when the titles load,
+    // instead of again for every title on every keystroke
+    const preparedTitles = useMemo(
+        () => (topicTitles || []).map(topic => ({ topic, tokens: tokenize(topic.title) })),
+        [topicTitles]
+    );
+
+    // Results grouped by session: newest sessions first, agenda order inside a session
+    const searchResults = useMemo(() => {
+        if (!isSearching || !topicTitles) return { groups: [], total: 0, sessionCount: 0 };
+
+        const sessionById = new Map(sessions.map(s => [s.id, s]));
+        const termById = new Map(municipalityTerms.map(term => [term.id, term]));
+        const match = createMatcher(deferredQuery);
+
+        const hits = [];
+        for (const { topic, tokens } of preparedTitles) {
+            const session = sessionById.get(topic.sessionId);
+            if (!session) continue; // session not visible / deleted
+            const m = match(tokens);
+            if (m) hits.push({ topic, session, words: m.words });
+        }
+
+        hits.sort((a, b) =>
+            (new Date(b.session.date) - new Date(a.session.date)) ||
+            (b.session.id - a.session.id) ||
+            ((a.topic.orderId ?? 0) - (b.topic.orderId ?? 0)));
+
+        const total = hits.length;
+        const groups = [];
+        for (const hit of hits.slice(0, shownCount)) {
+            let group = groups[groups.length - 1];
+            if (!group || group.session.id !== hit.session.id) {
+                group = {
+                    session: hit.session,
+                    term: termById.get(hit.session.municipalityMandateId),
+                    hits: [],
+                };
+                groups.push(group);
+            }
+            group.hits.push(hit);
+        }
+        const sessionCount = new Set(hits.map(h => h.session.id)).size;
+        return { groups, total, sessionCount };
+    }, [isSearching, topicTitles, preparedTitles, sessions, municipalityTerms, deferredQuery, shownCount]);
+
+    // Newest term: its sessions show without a term header in the grid, so no term label in results either
+    const newestTermId = useMemo(() => {
+        const sorted = [...municipalityTerms].sort((a, b) =>
+            new Date(b.termPeriod.split(' - ')[0]) - new Date(a.termPeriod.split(' - ')[0]));
+        return sorted[0]?.id;
+    }, [municipalityTerms]);
+
+    const topicsPagePath = userInfo.role === 'ROLE_PRESENTER' ? 'topics-presentation' : 'topics';
+
+    // "/" or Ctrl/Cmd+K focuses the search box
+    useEffect(() => {
+        const onKey = (e) => {
+            const tag = e.target?.tagName;
+            const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable;
+            if ((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+                e.preventDefault();
+                searchInputRef.current?.focus();
+                searchInputRef.current?.select();
+            }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
     }, []);
 
     const handleDeleteClick = (session) => {
@@ -277,12 +429,125 @@ function Sessions() {
                 )}
             </div>
 
+                {!loading && !termsLoading && sessions.length > 0 && (
+                    <div className="session-search-wrapper">
+                        <div className={`session-search ${searchQuery ? 'has-value' : ''}`} role="search">
+                            <FontAwesomeIcon icon={faMagnifyingGlass} className="session-search-icon" aria-hidden="true" />
+                            <input
+                                ref={searchInputRef}
+                                type="search"
+                                className="session-search-input"
+                                placeholder={t('session.searchPlaceholder')}
+                                aria-label={t('session.searchPlaceholder')}
+                                value={searchQuery}
+                                onFocus={loadTopicTitles}
+                                onChange={(e) => { loadTopicTitles(); setSearchQuery(e.target.value); }}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Escape') {
+                                        clearSearch();
+                                        e.currentTarget.blur();
+                                    } else if (e.key === 'Enter') {
+                                        // Phones: "Search" key closes the keyboard so results are visible
+                                        e.preventDefault();
+                                        e.currentTarget.blur();
+                                    }
+                                }}
+                                autoComplete="off"
+                                autoCorrect="off"
+                                spellCheck="false"
+                                enterKeyHint="search"
+                            />
+                            {searchQuery && (
+                                <button
+                                    type="button"
+                                    className="session-search-clear"
+                                    onClick={() => { clearSearch(); searchInputRef.current?.focus(); }}
+                                    aria-label={t('session.searchClear')}
+                                >
+                                    <FontAwesomeIcon icon={faXmark} />
+                                </button>
+                            )}
+                        </div>
+                        <div className="session-search-count" aria-live="polite">
+                            {isSearching && topicTitles && searchResults.total > 0 &&
+                                t('session.searchResults', {
+                                    count: searchResults.total,
+                                    sessions: searchResults.sessionCount,
+                                })}
+                        </div>
+                    </div>
+                )}
+
                 {loading || termsLoading ? (
                     <div className="loading-spinner">
                         <img src={`${process.env.PUBLIC_URL}/images/loading.svg`} alt="Loading..." />
                     </div>
                 ) : (
                     <>
+                    {isSearching && (
+                    <div className="session-search-results">
+                        {(titlesLoading || !topicTitles) ? (
+                            <div className="loading-spinner">
+                                <img src={`${process.env.PUBLIC_URL}/images/loading.svg`} alt="Loading..." />
+                            </div>
+                        ) : searchResults.total === 0 ? (
+                            <div className="session-search-empty" role="status">
+                                <FontAwesomeIcon icon={faMagnifyingGlass} className="session-search-empty-icon" />
+                                <p>{t('session.searchNoResults', { query: searchQuery.trim() })}</p>
+                                <button type="button" className="session-search-empty-clear" onClick={clearSearch}>
+                                    {t('session.searchClear')}
+                                </button>
+                            </div>
+                        ) : (
+                            <>
+                                {searchResults.groups.map(({ session, term, hits }) => (
+                                    <section key={session.id} className="session-search-group">
+                                        <a
+                                            className="session-search-group-header"
+                                            href={`/municipalities/${municipalityId}/sessions/${session.id}/${topicsPagePath}`}
+                                        >
+                                            <span className="session-search-group-name">{session.name}</span>
+                                            <span className="session-search-group-meta">
+                                                {formatDateByLanguage(session.date, t)}
+                                                {term && term.id !== newestTermId && (
+                                                    <span className="session-search-term">{termYears(term)}</span>
+                                                )}
+                                            </span>
+                                        </a>
+                                        <ul className="session-search-list">
+                                            {hits.map(({ topic, words }) => (
+                                                <li key={topic.topicId}>
+                                                    <a
+                                                        className="session-search-item"
+                                                        href={`/municipalities/${municipalityId}/sessions/${session.id}/${topicsPagePath}#topic-${topic.topicId}`}
+                                                    >
+                                                        <span className="session-search-item-title">
+                                                            <HighlightedTitle title={topic.title} words={words} />
+                                                        </span>
+                                                        <FontAwesomeIcon icon={faArrowRight} className="session-search-item-arrow" aria-hidden="true" />
+                                                    </a>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </section>
+                                ))}
+                                {searchResults.total > shownCount && (
+                                    <button
+                                        type="button"
+                                        className="session-search-more"
+                                        onClick={() => setShownCount(c => c + SEARCH_PAGE_SIZE)}
+                                    >
+                                        {t('session.searchShowMore', { count: searchResults.total - shownCount })}
+                                    </button>
+                                )}
+                            </>
+                        )}
+                    </div>
+                    )}
+
+                    {/* While searching the grid stays in the page but hidden: it keeps setting the
+                        body width, so the header (title + add button) does not move */}
+                    <div className={isSearching ? 'session-grid-hidden' : undefined} aria-hidden={isSearching || undefined}>
                         {/* Newest mandate sessions first, without header */}
                         {sessionsByMandate.length > 0 && sessionsByMandate[0].sessions.length > 0 && (
                             <div className="session-grid-container size-3">
@@ -337,6 +602,7 @@ function Sessions() {
                                 {t('session.noSessions')}
                             </div>
                         )}
+                    </div>
                     </>
                 )}
 

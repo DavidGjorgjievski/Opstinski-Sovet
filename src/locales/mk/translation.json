@@ -333,7 +333,12 @@
     "noSessions": "Нема достапни седници",
     "loading": "Се вчитуваат седниците...",
     "exportLoading": "Се генерира PDF...",
-    "present": "Презентирај"
+    "present": "Презентирај",
+    "searchPlaceholder": "Пребарај точка во сите седници…",
+    "searchResults": "Точки: {{count}} · Седници: {{sessions}}",
+    "searchNoResults": "Нема точки за „{{query}}“",
+    "searchClear": "Исчисти пребарување",
+    "searchShowMore": "Прикажи повеќе ({{count}})"
   },
   "months": [
     "Јануари",

@@ -399,3 +399,368 @@ html{
         right: 3px !important;
     }
 }
+/* ---------- Topic search: "which session is this topic in?" ----------
+   Same look as the search bar on the Topics page (Topics.css .topic-search). */
+.session-search-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 10px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+/* Same widths as the Topics search bar (Topics.css .topic-search):
+   900px, then 830 / 760 / 375px / 95vw as the screen gets smaller */
+.session-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 900px;
+    max-width: 100%;
+    height: 52px;
+    padding: 0 8px 0 18px;
+    background: #fff;
+    border: 2px solid #ddd;
+    border-radius: 999px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.06);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.session-search:focus-within {
+    border-color: #000;
+    box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.session-search-icon {
+    flex-shrink: 0;
+    margin-right: 12px;
+    color: #9aa0a6;
+    font-size: 18px;
+    transition: color 0.2s;
+}
+
+.session-search:focus-within .session-search-icon {
+    color: #000;
+}
+
+.session-search-input {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 17px;
+    line-height: normal;
+    color: #222;
+    margin: 0 !important; /* cancel the global input rule in Login.css */
+    padding: 0 8px 0 0;
+    border-radius: 0;
+    text-overflow: ellipsis;
+}
+
+.session-search-input::placeholder {
+    color: #9aa0a6;
+    opacity: 1;
+}
+
+.session-search-input::-webkit-search-decoration,
+.session-search-input::-webkit-search-cancel-button,
+.session-search-input::-webkit-search-results-button,
+.session-search-input::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+}
+
+.session-search-input::-ms-clear,
+.session-search-input::-ms-reveal {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+.session-search-clear {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    margin: 0 !important;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: #f1f3f4;
+    color: #5f6368;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.15s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+.session-search-clear:active {
+    background: #dadce0;
+}
+
+.session-search-clear:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+}
+
+.session-search-count {
+    min-height: 22px;
+    margin-top: 8px;
+    font-size: 14px;
+    color: #5f6368;
+    text-align: center;
+}
+
+/* Results */
+.session-search-results {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px 12px 60px; /* same side padding as .session-search-wrapper */
+    text-align: left; /* the page centers text; result titles read better left-aligned */
+}
+
+/* Grid kept in the layout while searching (it sets the body width) but not shown.
+   visibility:hidden also keeps its links and buttons out of keyboard focus. */
+.session-grid-hidden {
+    visibility: hidden;
+    height: 0;
+    overflow: hidden;
+}
+
+/* Results use the same width as the search bar (900px, then smaller, see media queries) */
+.session-search-group {
+    box-sizing: border-box;
+    width: 900px;
+    max-width: 100%;
+    margin-bottom: 18px;
+    background: #fff;
+    border: 1px solid #e3e3e3;
+    border-radius: 14px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+}
+
+.session-search-group-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 12px 18px;
+    background: #f7f7f8;
+    border-bottom: 1px solid #e3e3e3;
+    color: #222;
+    text-decoration: none;
+}
+
+.session-search-group-name {
+    margin-right: 12px;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.session-search-group-meta {
+    font-size: 14px;
+    color: #5f6368;
+}
+
+.session-search-term {
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #e8eaed;
+    font-size: 12px;
+    color: #3c4043;
+}
+
+.session-search-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.session-search-list li + li {
+    border-top: 1px solid #f0f0f0;
+}
+
+.session-search-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 18px;
+    color: #222;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.session-search-item-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 16px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.session-search-item-arrow {
+    flex-shrink: 0;
+    margin-left: 12px;
+    color: #b0b4b8;
+    transition: transform 0.15s, color 0.15s;
+}
+
+.session-search-mark {
+    padding: 0;
+    margin: 0;
+    border-radius: 3px;
+    background: #fff3a3;
+    box-shadow: 0 0 0 2px #fff3a3;
+    color: inherit;
+    font: inherit;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+.session-search-more {
+    align-self: center;
+}
+
+.session-search-more,
+.session-search-empty-clear {
+    min-height: 40px;
+    padding: 8px 18px;
+    border: 2px solid #ddd;
+    border-radius: 999px;
+    background: #fff;
+    color: #222;
+    font-family: inherit;
+    font-size: 15px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    touch-action: manipulation;
+}
+
+.session-search-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+    width: 900px;
+    max-width: 100%;
+    padding: 48px 16px;
+    color: #5f6368;
+    text-align: center;
+}
+
+.session-search-empty > * + * {
+    margin-top: 10px;
+}
+
+.session-search-empty p {
+    margin-bottom: 0;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.session-search-empty-icon {
+    font-size: 40px;
+    color: #c4c7c5;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .session-search-clear:hover { background: #e2e5e8; transform: scale(1.05); }
+    .session-search-item:hover { background: #fafafa; }
+    .session-search-item:hover .session-search-item-arrow { color: #000; transform: translateX(3px); }
+    .session-search-group-header:hover .session-search-group-name { text-decoration: underline; }
+    .session-search-more:hover,
+    .session-search-empty-clear:hover { border-color: #000; }
+}
+
+/* Search bar + results widths: same steps as Topics.css */
+@media (max-width: 910px) {
+    .session-search,
+    .session-search-group,
+    .session-search-empty { width: 830px; }
+}
+
+@media (max-width: 850px) {
+    .session-search,
+    .session-search-group,
+    .session-search-empty { width: 760px; }
+}
+
+/* 2 cards per row (grid breakpoints 840px-1259px): a bit narrower than the two cards,
+   lined up with the header: from the "Седници" title to the end of the add button.
+   Body = 820px cards + 40px grid padding = 860px; header = 90% of that minus 2 x 20px padding = 734px */
+@media (min-width: 840px) and (max-width: 1259.98px) {
+    .session-search,
+    .session-search-group,
+    .session-search-empty { width: 734px; }
+}
+
+@media (max-width: 765px) {
+    .session-search-group,
+    .session-search-empty { width: 375px; }
+    .session-search { width: 375px; height: 48px; padding-left: 16px; }
+    .session-search-input { font-size: 16px; } /* 16px+ stops iOS Safari zooming in on focus */
+    .session-search-icon { font-size: 17px; margin-right: 10px; }
+    .session-search-group-header { padding: 10px 14px; }
+    .session-search-item { padding: 12px 14px; }
+    .session-search-item-title { font-size: 15px; }
+}
+
+@media (max-width: 425px) {
+    .session-search-group { border-radius: 12px; }
+}
+
+@media (max-width: 380px) {
+    .session-search-wrapper { padding: 0; }
+    .session-search-results { padding-left: 0; padding-right: 0; }
+    .session-search-group,
+    .session-search-empty { width: 95vw; }
+    .session-search { width: 95vw; height: 46px; padding-left: 14px; }
+    .session-search-icon { font-size: 16px; margin-right: 8px; }
+    .session-search-clear { width: 32px; height: 32px; }
+    .session-search-group-header { padding: 9px 12px; }
+    .session-search-group-name { font-size: 16px; }
+    .session-search-item { padding: 11px 12px; }
+}
+
+/* Bigger tap target on touch screens */
+@media (pointer: coarse) {
+    .session-search-clear { width: 38px; height: 38px; }
+}
+
+@media (pointer: coarse) and (max-width: 380px) {
+    .session-search-clear { width: 34px; height: 34px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .session-search,
+    .session-search-icon,
+    .session-search-clear,
+    .session-search-item-arrow { transition: none; }
+}
+
+@media (forced-colors: active) {
+    .session-search { border-color: CanvasText; }
+    .session-search-mark { background: Mark; color: MarkText; box-shadow: none; }
+}

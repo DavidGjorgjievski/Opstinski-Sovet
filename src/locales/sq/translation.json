@@ -333,7 +333,12 @@
     "noSessions": "Nuk ka seanca të disponueshme",
     "loading": "Duke ngarkuar seancat...",
     "exportLoading": "Po gjenerohet PDF...",
-    "present": "Prezantoni"
+    "present": "Prezantoni",
+    "searchPlaceholder": "Kërko një pikë në të gjitha seancat…",
+    "searchResults": "Pika: {{count}} · Seanca: {{sessions}}",
+    "searchNoResults": "Asnjë pikë për \"{{query}}\"",
+    "searchClear": "Pastro kërkimin",
+    "searchShowMore": "Shfaq më shumë ({{count}})"
   },
   "months": [
     "Janar",
