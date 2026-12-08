@@ -23,6 +23,8 @@
     "pleaseWait": "Ju lutemi prisni...",
     "forgotPassword": "E harruat fjalëkalimin?",
     "invalidCredentials": "Emri i përdoruesit ose fjalëkalimi është i pavlefshëm.",
+    "tooManyAttempts": "Shumë përpjekje të dështuara. Ju lutemi prisni 15 minuta dhe provoni përsëri.",
+    "guestUnavailable": "Qasja si mysafir nuk është e disponueshme për momentin. Ju lutemi provoni përsëri më vonë.",
     "heading": "Hyni në llogarinë tuaj",
     "subtitle": "Shkruani të dhënat tuaja për të vazhduar.",
     "councilName": "Këshilli i Komunës",
@@ -298,6 +300,7 @@
     "confirm": "Konfirmo fjalëkalimin e ri",
     "passwordMismatch": "Fjalëkalimi i ri dhe konfirmimi nuk përputhen.",
     "incorrectCurrent": "Fjalëkalimi aktual është i pasaktë.",
+    "tooManyAttempts": "Shumë herë fjalëkalim aktual i gabuar. Ju lutemi prisni 15 minuta dhe provoni përsëri.",
     "generalError": "Diçka shkoi keq gjatë ndryshimit të fjalëkalimit.",
     "success": "Fjalëkalimi u ndryshua me sukses.",
     "submit": "Ndrysho"

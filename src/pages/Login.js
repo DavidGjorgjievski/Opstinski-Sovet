@@ -63,21 +63,28 @@ function Login() {
         return 'Unknown';
     };
 
-    const submitCredentials = async (user, pass) => {
+    // Guest login sends no username or password: the server picks the guest account itself
+    const submitLogin = async (asGuest) => {
         setLoading(true);
         setErrorKey('');
 
         try {
             const browser = await detectBrowser();
-            const response = await fetch(process.env.REACT_APP_API_URL + '/api/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-Browser-Name': browser },
-                body: JSON.stringify({ username: user, password: pass }),
-            });
+            const response = asGuest
+                ? await fetch(process.env.REACT_APP_API_URL + '/api/login/guest', { method: 'POST' })
+                : await fetch(process.env.REACT_APP_API_URL + '/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-Browser-Name': browser },
+                    body: JSON.stringify({ username, password }),
+                });
 
             if (!response.ok) {
-                setErrorKey('login.invalidCredentials');
-                throw new Error('Login failed');
+                const key = response.status === 429 ? 'login.tooManyAttempts'
+                    : asGuest ? 'login.guestUnavailable'
+                    : 'login.invalidCredentials';
+                const error = new Error('Login failed');
+                error.errorKey = key;
+                throw error;
             }
 
             const data = await response.json();
@@ -91,7 +98,7 @@ function Login() {
             navigate('/');
         } catch (error) {
             console.error('Error:', error);
-            setErrorKey('login.invalidCredentials');
+            setErrorKey(error.errorKey || 'login.invalidCredentials');
             setPassword('');
         } finally {
             setLoading(false);
@@ -101,7 +108,7 @@ function Login() {
     // Handle login
     const handleLogin = (e) => {
         e.preventDefault();
-        submitCredentials(username, password);
+        submitLogin(false);
     };
 
     // Handle language change
@@ -258,7 +265,7 @@ function Login() {
                     type="button"
                     className="login-guest"
                     disabled={loading}
-                    onClick={() => submitCredentials('gostin.gostin', 'Gostin!Sovet2026#')}
+                    onClick={() => submitLogin(true)}
                 >
                     <FontAwesomeIcon icon={faUserGroup} />
                     {t('login.guestButton')}

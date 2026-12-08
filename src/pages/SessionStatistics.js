@@ -49,12 +49,11 @@ function SessionStatistics() {
         try {
             const { data } = await api.get(`/api/topics/pdf/${pdfId}/name`);
             const fileName = data.fileName || 'document.pdf';
-            const token = localStorage.getItem('jwtToken');
             const baseUrl = process.env.REACT_APP_API_URL || '';
             const encoded = encodeURIComponent(fileName);
 
             if (newTab && !newTab.closed) {
-                newTab.location.href = `${baseUrl}/api/topics/pdf/${pdfId}/${encoded}?token=${encodeURIComponent(token)}`;
+                newTab.location.href = `${baseUrl}/api/topics/pdf/${pdfId}/${encoded}?token=${encodeURIComponent(data.linkToken)}`;
             }
         } catch (error) {
             console.error('Error fetching PDF:', error);

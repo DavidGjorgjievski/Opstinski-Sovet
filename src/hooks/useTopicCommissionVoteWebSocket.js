@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import SockJS from "sockjs-client";
 import { Client } from "@stomp/stompjs";
+import { addLoginToken } from "../api/liveConnection";
 
 /**
  * Same concept as useCommissionVoteWebSocket, but for a page that shows several
@@ -22,6 +23,7 @@ export default function useTopicCommissionVoteWebSocket(sessionId, commissionIds
 
     const client = new Client({
       webSocketFactory: () => new SockJS(`${process.env.REACT_APP_API_URL}/ws`),
+      beforeConnect: addLoginToken,
       reconnectDelay: 5000,
       heartbeatIncoming: 10000,
       heartbeatOutgoing: 10000,

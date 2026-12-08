@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import SockJS from "sockjs-client";
 import { Client } from "@stomp/stompjs";
+import { addLoginToken } from "../api/liveConnection";
 
 /**
  * Subscribes to /topic/monitoring. The backend sends a content-free "CHANGED" ping on
@@ -15,6 +16,7 @@ export default function useMonitoringWebSocket(onChange) {
   useEffect(() => {
     const client = new Client({
       webSocketFactory: () => new SockJS(`${process.env.REACT_APP_API_URL}/ws`),
+      beforeConnect: addLoginToken,
       reconnectDelay: 5000,
       heartbeatIncoming: 10000,
       heartbeatOutgoing: 10000,

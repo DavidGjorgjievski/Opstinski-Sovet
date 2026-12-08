@@ -90,11 +90,10 @@ function CommissionTopicDetails() {
         const newTab = openPdfTab();
         try {
             const { data } = await api.get(`/api/topics/pdf/${pdfId}/name`);
-            const token = localStorage.getItem('jwtToken');
             const baseUrl = process.env.REACT_APP_API_URL || '';
             const safeName = sanitizeFilenameForUrl(data.fileName);
             if (newTab && !newTab.closed) {
-                newTab.location.href = `${baseUrl}/api/topics/pdf/${pdfId}/${encodeURIComponent(safeName)}?token=${encodeURIComponent(token)}`;
+                newTab.location.href = `${baseUrl}/api/topics/pdf/${pdfId}/${encodeURIComponent(safeName)}?token=${encodeURIComponent(data.linkToken)}`;
             }
         } catch (error) {
             console.error('Error fetching PDF:', error);

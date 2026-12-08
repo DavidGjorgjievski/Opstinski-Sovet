@@ -67,8 +67,12 @@ const ChangePassword = () => {
       if (error.response?.status === 401) {
         setPasswordErrorKey('changePassword.sessionExpired');
         // optional: redirect to login
+      } else if (error.response?.status === 429) {
+        setPasswordErrorKey('changePassword.tooManyAttempts');
       } else if (error.response?.status === 400) {
-        const errorMessage = error.response.data?.message || '';
+        // The backend answers with plain text, not JSON
+        const body = error.response.data;
+        const errorMessage = (typeof body === 'string' ? body : body?.message) || '';
         if (errorMessage.includes("Incorrect current password")) {
           setPasswordErrorKey('changePassword.incorrectCurrent');
         } else {

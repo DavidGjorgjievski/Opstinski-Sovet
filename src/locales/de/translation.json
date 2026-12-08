@@ -23,6 +23,8 @@
     "pleaseWait": "Bitte warten...",
     "forgotPassword": "Passwort vergessen?",
     "invalidCredentials": "Ungültiger Benutzername oder Passwort.",
+    "tooManyAttempts": "Zu viele fehlgeschlagene Versuche. Bitte warten Sie 15 Minuten und versuchen Sie es erneut.",
+    "guestUnavailable": "Der Gastzugang ist derzeit nicht verfügbar. Bitte versuchen Sie es später erneut.",
     "heading": "Melden Sie sich bei Ihrem Konto an",
     "subtitle": "Geben Sie Ihre Zugangsdaten ein, um fortzufahren.",
     "councilName": "Gemeinderat",
@@ -298,6 +300,7 @@
     "confirm": "Neues Passwort bestätigen",
     "passwordMismatch": "Neues Passwort und Bestätigung stimmen nicht überein.",
     "incorrectCurrent": "Falsches aktuelles Passwort.",
+    "tooManyAttempts": "Zu oft ein falsches aktuelles Passwort. Bitte warten Sie 15 Minuten und versuchen Sie es erneut.",
     "generalError": "Beim Ändern des Passworts ist ein Fehler aufgetreten.",
     "success": "Passwort erfolgreich geändert.",
     "submit": "Ändern"

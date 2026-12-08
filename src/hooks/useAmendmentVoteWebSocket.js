@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import SockJS from "sockjs-client";
 import { Client } from "@stomp/stompjs";
+import { addLoginToken } from "../api/liveConnection";
 
 export default function useAmendmentVoteWebSocket(sessionId) {
   const [messages, setMessages] = useState([]);
@@ -11,6 +12,7 @@ export default function useAmendmentVoteWebSocket(sessionId) {
   const connect = useCallback(() => {
     const client = new Client({
       webSocketFactory: () => new SockJS(`${process.env.REACT_APP_API_URL}/ws`),
+      beforeConnect: addLoginToken,
       reconnectDelay: 5000,
       heartbeatIncoming: 10000,
       heartbeatOutgoing: 10000,

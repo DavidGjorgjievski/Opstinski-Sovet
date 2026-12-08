@@ -23,6 +23,8 @@
     "pleaseWait": "Please wait...",
     "forgotPassword": "Forgot password?",
     "invalidCredentials": "Invalid username or password.",
+    "tooManyAttempts": "Too many failed attempts. Please wait 15 minutes and try again.",
+    "guestUnavailable": "Guest access is not available right now. Please try again later.",
     "heading": "Sign in to your account",
     "subtitle": "Enter your credentials to continue.",
     "councilName": "Municipal Council",
@@ -298,6 +300,7 @@
     "confirm": "Confirm New Password",
     "passwordMismatch": "New password and confirmation do not match.",
     "incorrectCurrent": "Incorrect current password.",
+    "tooManyAttempts": "Too many wrong current passwords. Please wait 15 minutes and try again.",
     "generalError": "Something went wrong while changing the password.",
     "success": "Password changed successfully.",
     "submit": "Change"
