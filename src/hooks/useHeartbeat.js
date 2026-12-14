@@ -25,11 +25,23 @@ export default function useHeartbeat() {
         const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
         if (!token || !isTokenValid(token) || userInfo?.role === 'ROLE_GUEST') return;
 
-        const interval = setInterval(() => {
-            api.post('/api/heartbeat').catch(() => {});
-        }, 60000);
+        const beat = () => api.post('/api/heartbeat').catch(() => {});
 
-        return () => clearInterval(interval);
+        const interval = setInterval(beat, 60000);
+
+        // Browsers throttle or freeze timers in background tabs (and on sleep), so the interval
+        // above can go silent for minutes. Beat as soon as the tab is visible / focused again.
+        const onVisible = () => {
+            if (document.visibilityState === 'visible') beat();
+        };
+        document.addEventListener('visibilitychange', onVisible);
+        window.addEventListener('focus', beat);
+
+        return () => {
+            clearInterval(interval);
+            document.removeEventListener('visibilitychange', onVisible);
+            window.removeEventListener('focus', beat);
+        };
     }, [isAuthenticated]);
 
     // Immediate heartbeat on every navigation
