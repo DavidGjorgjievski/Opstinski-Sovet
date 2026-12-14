@@ -6,6 +6,13 @@ import { buildCurrentPageLabel } from '../utils/pageKeyFromPath';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 
+// Guests send no heartbeats: the server counts them by their live connections instead
+function shouldBeat() {
+    const token = localStorage.getItem('jwtToken');
+    const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
+    return !!token && isTokenValid(token) && userInfo?.role !== 'ROLE_GUEST';
+}
+
 function isTokenValid(token) {
     try {
         return jwtDecode(token).exp * 1000 > Date.now();
@@ -21,9 +28,7 @@ export default function useHeartbeat() {
 
     // Interval heartbeat every 60 seconds
     useEffect(() => {
-        const token = localStorage.getItem('jwtToken');
-        const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
-        if (!token || !isTokenValid(token) || userInfo?.role === 'ROLE_GUEST') return;
+        if (!shouldBeat()) return;
 
         const beat = () => api.post('/api/heartbeat').catch(() => {});
 
@@ -46,9 +51,7 @@ export default function useHeartbeat() {
 
     // Immediate heartbeat on every navigation
     useEffect(() => {
-        const token = localStorage.getItem('jwtToken');
-        const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
-        if (!token || !isTokenValid(token) || userInfo?.role === 'ROLE_GUEST') return;
+        if (!shouldBeat()) return;
 
         const label = buildCurrentPageLabel(location.pathname, t);
         localStorage.setItem('currentPageLabel', label);

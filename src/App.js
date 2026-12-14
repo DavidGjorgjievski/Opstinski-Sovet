@@ -41,6 +41,7 @@ import MunicipalityMandateStatistics from './pages/MunicipalityMandateStatistics
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPasswordPage from './pages/ResetPasswordPage';
 import Monitoring from './pages/Monitoring';
+import GuestStats from './pages/GuestStats';
 import SessionStatistics from './pages/SessionStatistics';
 import MunicipalityStatistics from './pages/MunicipalityStatistics';
 import GoGreen from './pages/GoGreen';
@@ -222,7 +223,9 @@ function App() {
 
               <Route path="/municipalities/:municipalityId/sessions/:id?/topics-presentation" element={<ProtectedRoute element={<TopicPresentation />} />} />
 
-              <Route path="/monitoring" element={<ProtectedRoute element={<Monitoring />} allowedRoles={['ROLE_ADMIN']} />} />
+              <Route path="/monitoring" element={<ProtectedRoute element={<Monitoring />} allowedRoles={['ROLE_ADMIN']} />} />
+
+              <Route path="/monitoring/guests" element={<ProtectedRoute element={<GuestStats />} allowedRoles={['ROLE_ADMIN']} />} />
 
               <Route
                 path="/admin-panel"

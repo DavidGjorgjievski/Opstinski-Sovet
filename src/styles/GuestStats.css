@@ -1,0 +1,214 @@
+.guest-stats-container {
+    --gs-surface: #ffffff;
+    --gs-text: #191919;
+    --gs-text-2: #666666;
+    --gs-border: #e3e3e3;
+    --gs-grid: #ececec;
+    --gs-bar: #257de0;
+    --gs-bar-hover: #1a5fae;
+
+    /* Exactly the screen height, like .st-container / .monitoring-container: the global body
+       (Login.css) centres its child vertically, so a taller container would be pushed up under the header */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100vw;
+    height: 100dvh;
+    box-sizing: border-box;
+}
+
+/* Same offset as the other pages (e.g. .st-main): the fixed header is 80px + 3px border */
+.guest-stats-body {
+    flex: 1;
+    width: 100%;
+    max-width: 900px;
+    margin: 90px auto 0;
+    padding: 24px 20px 48px;
+    box-sizing: border-box;
+    color: var(--gs-text);
+}
+
+/* The button itself is the shared .add-form-back-button (Main.css) */
+.guest-stats-back-row {
+    display: flex;
+    justify-content: flex-start;
+    margin-bottom: 16px;
+}
+
+.guest-stats-title {
+    font-size: 2.4rem;
+    font-weight: 500;
+    margin: 0;
+    text-align: center;
+}
+
+.guest-stats-subtitle {
+    text-align: center;
+    color: var(--gs-text-2);
+    margin: 6px 0 24px;
+}
+
+.guest-stats-loading { display: flex; justify-content: center; padding: 40px 0; }
+.guest-stats-empty { text-align: center; color: var(--gs-text-2); padding: 16px 0; }
+
+/* ===== Stat tiles ===== */
+.guest-stats-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.guest-stats-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: var(--gs-surface);
+    border: 1px solid var(--gs-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.guest-stats-tile-label { font-size: 13px; color: var(--gs-text-2); }
+.guest-stats-tile-value { font-size: 28px; font-weight: 600; line-height: 1.2; }
+.guest-stats-tile-note { font-size: 12px; color: var(--gs-text-2); }
+
+/* ===== Cards ===== */
+.guest-stats-card {
+    background: var(--gs-surface);
+    border: 1px solid var(--gs-border);
+    border-radius: 12px;
+    padding: 16px 16px 12px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.guest-stats-card-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 12px;
+}
+
+/* ===== Bar chart ===== */
+.guest-stats-chart {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    grid-template-rows: 220px auto;
+}
+
+.guest-stats-yaxis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-right: 6px;
+    font-size: 11px;
+    color: var(--gs-text-2);
+    /* centre the labels on their gridlines */
+    margin: -7px 0;
+}
+
+.guest-stats-plot {
+    position: relative;
+    border-bottom: 1px solid #bdbdbd;
+}
+
+.guest-stats-gridline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px solid var(--gs-grid);
+}
+
+.guest-stats-bars {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+}
+
+/* The slot is the hover target: full height, wider than the bar */
+.guest-stats-bar-slot {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0 1px; /* 2px gap between neighbouring bars */
+    box-sizing: border-box;
+    cursor: default;
+    outline: none;
+}
+.guest-stats-bar-slot.hovered,
+.guest-stats-bar-slot:focus-visible { background: rgba(0, 0, 0, 0.04); }
+
+.guest-stats-bar {
+    width: 100%;
+    max-width: 14px;
+    min-height: 2px;
+    background: var(--gs-bar);
+    border-radius: 4px 4px 0 0;
+}
+.guest-stats-bar-slot.hovered .guest-stats-bar { background: var(--gs-bar-hover); }
+
+.guest-stats-tooltip {
+    position: absolute;
+    top: 4px;
+    pointer-events: none;
+    background: #fff;
+    border: 1px solid var(--gs-border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    z-index: 2;
+}
+.guest-stats-tooltip-date { font-weight: 600; margin-bottom: 4px; }
+
+.guest-stats-xaxis {
+    display: flex;
+    padding-top: 6px;
+    font-size: 11px;
+    color: var(--gs-text-2);
+}
+.guest-stats-xlabel {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: visible;
+}
+
+/* ===== Table ===== */
+.guest-stats-table-wrap { max-height: 360px; overflow-y: auto; }
+
+.guest-stats-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+.guest-stats-table th {
+    position: sticky;
+    top: 0;
+    background: var(--gs-surface);
+    text-align: left;
+    font-weight: 600;
+    color: var(--gs-text-2);
+    border-bottom: 1px solid var(--gs-border);
+    padding: 8px;
+}
+.guest-stats-table td { padding: 8px; border-bottom: 1px solid #f2f2f2; }
+.guest-stats-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.guest-stats-footnote {
+    font-size: 12px;
+    color: var(--gs-text-2);
+    margin: 12px 0 0;
+}
+
+@media (max-width: 700px) {
+    .guest-stats-body { margin-top: 70px; padding: 16px 12px 40px; }
+    .guest-stats-tiles { grid-template-columns: repeat(2, 1fr); }
+    .guest-stats-title { font-size: 1.9rem; }
+}

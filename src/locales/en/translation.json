@@ -1,4 +1,24 @@
 {
+  "guestStats": {
+    "title": "Guest statistics",
+    "subtitle": "Guest visits per day, last 90 days",
+    "back": "Back to Monitoring",
+    "today": "Today",
+    "todayShort": "Today",
+    "last30": "Last 30 days",
+    "last90": "Last 90 days",
+    "busiestDay": "Busiest day",
+    "guestLogins": "Guest logins",
+    "mostAtOnce": "Most at once",
+    "mostAtOnceShort": "Most at once: {{count}}",
+    "loginsCount": "Logins: {{count}}",
+    "chartTitle": "Guest logins per day",
+    "tableTitle": "Days with guests",
+    "date": "Date",
+    "noData": "No guests yet",
+    "loadError": "Could not load guest statistics.",
+    "footnote": "Guest logins: how many times the app was opened as a guest (one person on two devices counts twice). Most at once: the highest number of guests watching a session or voting page at the same time that day. Days older than 90 days are deleted automatically."
+  },
   "common": {
     "back": "Back",
     "backToLogin": "Back to Login",
@@ -80,6 +100,8 @@
     "noUsers": "No users found",
     "never": "Never",
     "onlineUsers": "Total {{count}} Online",
+    "guests": "Guests",
+    "guestStatsLink": "Open guest statistics",
     "session": "session",
     "sessions": "sessions",
     "currentPage": "Current page",

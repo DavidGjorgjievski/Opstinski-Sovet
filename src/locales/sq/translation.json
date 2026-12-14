@@ -1,4 +1,24 @@
 {
+  "guestStats": {
+    "title": "Statistikat e mysafirëve",
+    "subtitle": "Vizitat e mysafirëve në ditë, 90 ditët e fundit",
+    "back": "Kthehu te Monitorimi",
+    "today": "Sot",
+    "todayShort": "Sot",
+    "last30": "30 ditët e fundit",
+    "last90": "90 ditët e fundit",
+    "busiestDay": "Dita më e ngarkuar",
+    "guestLogins": "Kyçje të mysafirëve",
+    "mostAtOnce": "Më së shumti njëkohësisht",
+    "mostAtOnceShort": "Më së shumti njëkohësisht: {{count}}",
+    "loginsCount": "Kyçje: {{count}}",
+    "chartTitle": "Kyçjet e mysafirëve në ditë",
+    "tableTitle": "Ditët me mysafirë",
+    "date": "Data",
+    "noData": "Ende nuk ka mysafirë",
+    "loadError": "Statistikat e mysafirëve nuk u ngarkuan.",
+    "footnote": "Kyçje të mysafirëve: sa herë është hapur aplikacioni si mysafir (një person në dy pajisje numërohet dy herë). Më së shumti njëkohësisht: numri më i madh i mysafirëve që ndiqnin njëkohësisht një faqe seance ose votimi atë ditë. Ditët më të vjetra se 90 ditë fshihen automatikisht."
+  },
   "common": {
     "back": "Kthehu",
     "backToLogin": "Kthehu tek hyrja",
@@ -80,6 +100,8 @@
     "noUsers": "Nuk ka përdorues",
     "never": "Asnjëherë",
     "onlineUsers": "Gjithsej {{count}} Online",
+    "guests": "Mysafirë",
+    "guestStatsLink": "Hap statistikat e mysafirëve",
     "session": "sesion",
     "sessions": "sesione",
     "currentPage": "Faqja aktuale",

@@ -1,4 +1,24 @@
 {
+  "guestStats": {
+    "title": "Gaststatistik",
+    "subtitle": "Gastbesuche pro Tag, letzte 90 Tage",
+    "back": "Zurück zum Monitoring",
+    "today": "Heute",
+    "todayShort": "Heute",
+    "last30": "Letzte 30 Tage",
+    "last90": "Letzte 90 Tage",
+    "busiestDay": "Stärkster Tag",
+    "guestLogins": "Gast-Anmeldungen",
+    "mostAtOnce": "Höchstens gleichzeitig",
+    "mostAtOnceShort": "Höchstens gleichzeitig: {{count}}",
+    "loginsCount": "Anmeldungen: {{count}}",
+    "chartTitle": "Gast-Anmeldungen pro Tag",
+    "tableTitle": "Tage mit Gästen",
+    "date": "Datum",
+    "noData": "Noch keine Gäste",
+    "loadError": "Gaststatistik konnte nicht geladen werden.",
+    "footnote": "Gast-Anmeldungen: wie oft die App als Gast geöffnet wurde (eine Person auf zwei Geräten zählt doppelt). Höchstens gleichzeitig: die höchste Zahl an Gästen, die an diesem Tag gleichzeitig eine Sitzungs- oder Abstimmungsseite verfolgten. Tage älter als 90 Tage werden automatisch gelöscht."
+  },
   "common": {
     "back": "Zurück",
     "backToLogin": "Zurück zum Login",
@@ -80,6 +100,8 @@
     "noUsers": "Keine Benutzer vorhanden",
     "never": "Nie",
     "onlineUsers": "Insgesamt {{count}} Online",
+    "guests": "Gäste",
+    "guestStatsLink": "Gaststatistik öffnen",
     "session": "Sitzung",
     "sessions": "Sitzungen",
     "currentPage": "Aktuelle Seite",

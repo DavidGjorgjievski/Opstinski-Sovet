@@ -6,8 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     faCircle, faChevronDown, faUsers, faDesktop, faMobileAlt, faTablet, faGlobe, faCalendarDays,
-    faClock, faHourglass, faMagnifyingGlass, faXmark
+    faClock, faHourglass, faMagnifyingGlass, faXmark, faChartColumn
 } from '@fortawesome/free-solid-svg-icons';
+import { Link } from 'react-router-dom';
 import api from '../api/axios';
 import useMonitoringWebSocket from '../hooks/useMonitoringWebSocket';
 import UserAvatar from '../components/UserAvatar';
@@ -506,6 +507,15 @@ function Monitoring() {
                                             title={t('monitoring.filters.online')}
                                         />
                                         {t('monitoring.onlineUsers', { count: users.filter(isOnline).length })}
+                                        <Link
+                                            to="/monitoring/guests"
+                                            className="monitoring-guest-count"
+                                            title={t('monitoring.guestStatsLink')}
+                                        >
+                                            <FontAwesomeIcon icon={faUsers} style={{ marginRight: '6px' }} />
+                                            {t('monitoring.guests')}
+                                            <FontAwesomeIcon icon={faChartColumn} className="monitoring-guest-count-chart" />
+                                        </Link>
                                     </div>
                                 )}
                                 <div ref={listRef}>

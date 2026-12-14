@@ -44,6 +44,26 @@
     gap: 14px;
 }
 
+.monitoring-guest-count {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 12px;
+    padding-left: 12px;
+    border-left: 1px solid #ddd;
+    color: #555;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.monitoring-guest-count:hover {
+    color: #257de0;
+}
+
+.monitoring-guest-count-chart {
+    margin-left: 6px;
+    font-size: 13px;
+}
+
 .monitoring-online-count {
     display: inline-flex;
     justify-content: center;
