@@ -6,6 +6,7 @@ import '../styles/Commissions.css';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import RestartTopicStatusModal from '../components/RestartTopicStatusModal';
+import ActiveTopicWarningModal from '../components/ActiveTopicWarningModal';
 import UserAvatar from '../components/UserAvatar';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronLeft, faCirclePlay, faCircleStop, faEllipsisV, faPenToSquare, faRotateLeft, faSquarePollVertical } from '@fortawesome/free-solid-svg-icons';
@@ -35,6 +36,10 @@ function CommissionTopics() {
     const [isRestartModalOpen, setIsRestartModalOpen] = useState(false);
     const [restartTargetId, setRestartTargetId] = useState(null);
     const [restartTargetTitle, setRestartTargetTitle] = useState('');
+    const [isActiveWarningModalOpen, setIsActiveWarningModalOpen] = useState(false);
+    const [activeWarningTopicId, setActiveWarningTopicId] = useState(null);
+    const [activeWarningTopicTitle, setActiveWarningTopicTitle] = useState('');
+    const [pendingVotingTopicId, setPendingVotingTopicId] = useState(null);
     const votingInProgressRef = useRef(new Set());
     const [openMenus, setOpenMenus] = useState({});
     const menuRefs = useRef({});
@@ -209,6 +214,32 @@ function CommissionTopics() {
         } catch (error) {
             console.error('Error finishing commission voting:', error);
         }
+    };
+
+    const handleStartVotingClick = (commissionTopicId) => {
+        const activeTopic = commissionTopics.find(ct => ct.status === 'ACTIVE' && ct.id !== commissionTopicId);
+        if (activeTopic) {
+            setActiveWarningTopicId(activeTopic.id);
+            setActiveWarningTopicTitle(activeTopic.title);
+            setPendingVotingTopicId(commissionTopicId);
+            setIsActiveWarningModalOpen(true);
+        } else {
+            startVoting(commissionTopicId);
+        }
+    };
+
+    const closeActiveWarningModal = () => {
+        setIsActiveWarningModalOpen(false);
+        setActiveWarningTopicId(null);
+        setPendingVotingTopicId(null);
+    };
+
+    const handleActiveWarningConfirm = async () => {
+        const oldId = activeWarningTopicId;
+        const newId = pendingVotingTopicId;
+        closeActiveWarningModal();
+        if (oldId) await finishVoting(oldId);
+        if (newId) await startVoting(newId);
     };
 
     const openRestartModal = (commissionTopicId, title) => {
@@ -539,7 +570,7 @@ function CommissionTopics() {
                                                         {ct.status === 'CREATED' && (
                                                             <div className="command-buttons">
                                                                 <button
-                                                                    onClick={() => startVoting(ct.id)}
+                                                                    onClick={() => handleStartVotingClick(ct.id)}
                                                                     className={`change-topic-status-button ${selectedLang}`}
                                                                 >
                                                                     {t("topicsPage.startVoting")} <FontAwesomeIcon icon={faCirclePlay} />
@@ -586,6 +617,16 @@ function CommissionTopics() {
                     onClose={closeRestartModal}
                     topicTitle={restartTargetTitle}
                     onConfirm={handleRestartConfirm}
+                />
+            )}
+
+            {isActiveWarningModalOpen && (
+                <ActiveTopicWarningModal
+                    isOpen={isActiveWarningModalOpen}
+                    onClose={closeActiveWarningModal}
+                    onConfirm={handleActiveWarningConfirm}
+                    activeTopicTitle={activeWarningTopicTitle}
+                    keyPrefix="activeCommissionTopicWarning"
                 />
             )}
         </div>
